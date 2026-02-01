@@ -1,0 +1,94 @@
+{% extends "posApp/base.html" %} 
+{% block pageContent %}
+{% load static %}
+
+<div class="mdc-layout-grid__cell stretch-card mdc-layout-grid__cell--span-12">
+    <div class="mdc-card py-2">
+        <div class="d-flex justify-content-between align-items-center">
+            <h4 class="card-title mb-0">Add New Payment</h4>
+            <div>
+                <a href="{% url 'payments_list' %}" class="mdc-button mdc-button--outlined">
+                    <i class="material-icons mdc-button__icon">arrow_back</i>
+                    Back to Payments
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mdc-layout-grid__cell stretch-card mdc-layout-grid__cell--span-12">
+    <div class="mdc-card">
+        <div class="card-body">
+            {% if messages %}
+            <div class="mb-4">
+                {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <form method="POST" action="{% url 'add_payment' %}">
+                {% csrf_token %}
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="customer_id" class="form-label">Customer *</label>
+                        <select class="form-select" id="customer_id" name="customer_id" required>
+                            <option value="">Select Customer</option>
+                            {% for customer in customers %}
+                            <option value="{{ customer.id }}">{{ customer.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="date" class="form-label">Date *</label>
+                        <input type="date" class="form-control" id="date" name="date" required value="{{ today }}">
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="amount" class="form-label">Amount (₹) *</label>
+                        <input type="number" class="form-control" id="amount" name="amount" step="0.01" min="0" required placeholder="0.00">
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="payment_type" class="form-label">Payment Type *</label>
+                        <select class="form-select" id="payment_type" name="payment_type" required>
+                            {% for type_code, type_name in payment_types %}
+                            <option value="{{ type_code }}" {% if type_code == 'CASH' %}selected{% endif %}>{{ type_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="reference_no" class="form-label">Reference No</label>
+                    <input type="text" class="form-control" id="reference_no" name="reference_no" placeholder="Optional reference number">
+                </div>
+                
+                <div class="mb-4">
+                    <label for="narration" class="form-label">Narration</label>
+                    <textarea class="form-control" id="narration" name="narration" rows="3" placeholder="Add any notes about this payment"></textarea>
+                </div>
+                
+                <div class="d-flex justify-content-end">
+                    <button type="reset" class="mdc-button mdc-button--outlined me-2">
+                        <i class="material-icons mdc-button__icon">refresh</i>
+                        Reset
+                    </button>
+                    <button type="submit" class="mdc-button mdc-button--raised">
+                        <i class="material-icons mdc-button__icon">save</i>
+                        Save Payment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock pageContent %}

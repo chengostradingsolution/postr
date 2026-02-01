@@ -1,0 +1,55 @@
+{% extends "posApp/base.html" %}
+{% block pageContent %}
+
+<div class="mdc-layout-grid__cell stretch-card mdc-layout-grid__cell--span-12">
+    <div class="mdc-card">
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="card-title mb-2">Page Title</h4>
+                <!-- Breadcrumb if needed -->
+            </div>
+            <!-- Action buttons -->
+        </div>
+        
+        <!-- Content -->
+        <div class="mdc-card__content">
+            <!-- Your content here -->
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+
+<div class="d-flex align-items-center mb-3">
+    <i class="mdi mdi-label text-muted me-3 fs-5"></i>
+    <div>
+        <small class="text-muted d-block">Label</small>
+        <strong>{{ value|default:"Not Provided" }}</strong>
+    </div>
+</div>
+
+
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th class="text-left">Column</th>
+                <th class="text-right">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Table rows -->
+        </tbody>
+    </table>
+</div>
+
+
+
+
+<div class="text-center py-5">
+    <i class="mdi mdi-information-outline fs-1 text-muted"></i>
+    <h5 class="text-muted mb-2">No data found</h5>
+    <p class="text-muted mb-0">Description text</p>
+</div>

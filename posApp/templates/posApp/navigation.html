@@ -1,0 +1,79 @@
+{% load static %}
+
+
+<aside class="mdc-drawer mdc-drawer--dismissible mdc-drawer--open bg-dark bg-gradient">
+    <div class="mdc-drawer__header border-bottom border-light">
+        <a href="{% url 'home-page' %}" class="brand-logo">
+            <h3 class="text-center text-light">CHENGOS POS</h3>
+        </a>
+    </div>
+
+    <div class="mdc-drawer__content">
+        <nav class="mdc-list mdc-drawer-menu">
+
+            <div class="mdc-list-item mdc-drawer-item {% if request.resolver_match.url_name == 'home-page' %}active{% endif %}">
+                <a class="mdc-drawer-link" href="{% url 'home-page' %}">
+                    <i class="material-icons">home</i> Home
+                </a>
+            </div>
+
+            <div class="mdc-list-item mdc-drawer-item {% if request.resolver_match.url_name == 'customer-page' %}active{% endif %}">
+                <a class="mdc-drawer-link" href="{% url 'customer-page' %}">
+                    <i class="material-icons">people</i> Customer List
+                </a>
+            </div>
+
+            <div class="mdc-list-item mdc-drawer-item {% if request.resolver_match.url_name == 'customer_ledger' %}active{% endif %}">
+                <a class="mdc-drawer-link" href="{% url 'customer_ledger' %}">
+                    <i class="material-icons">checkbook</i> Customer Ledger
+                </a>
+            </div>
+            <!-- In your sidebar/navigation -->
+           
+            <div class="mdc-list-item mdc-drawer-item {% if request.resolver_match.url_name == 'payments_list' %}active{% endif %}">
+                <a class="mdc-drawer-link" href="{% url 'payments_list' %}">
+                    <i class="material-icons">view_list</i> Payments
+                </a>
+            </div>
+
+            <div class="mdc-list-item mdc-drawer-item {% if request.resolver_match.url_name == 'add_payment' %}active{% endif %}">
+                <a class="mdc-drawer-link" href="{% url 'add_payment' %}">
+                    <i class="material-icons">account_balance_wallet</i> Add Payment
+                </a>
+            </div>
+
+            <div class="mdc-list-item mdc-drawer-item {% if request.resolver_match.url_name == 'category-page' %}active{% endif %}">
+                <a class="mdc-drawer-link" href="{% url 'category-page' %}">
+                    <i class="material-icons">list</i> Category List
+                </a>
+            </div>
+
+            <div class="mdc-list-item mdc-drawer-item {% if request.resolver_match.url_name == 'product-page' %}active{% endif %}">
+                <a class="mdc-drawer-link" href="{% url 'product-page' %}">
+                    <i class="material-icons">label</i> Product List
+                </a>
+            </div>
+
+            <div class="mdc-list-item mdc-drawer-item {% if request.resolver_match.url_name == 'pos-page' %}active{% endif %}">
+                <a class="mdc-drawer-link" href="{% url 'pos-page' %}">
+                    <i class="material-icons">payment</i> POS
+                </a>
+            </div>
+
+            <!-- SALES -->
+            <div class="mdc-list-item mdc-drawer-item {% if request.resolver_match.url_name == 'sales-page' %}active{% endif %}">
+                <a class="mdc-drawer-link" href="{% url 'sales-page' %}">
+                    <i class="material-icons">receipt</i> Sales
+                </a>
+            </div>
+
+            <!-- PROFORMAS -->
+            <div class="mdc-list-item mdc-drawer-item {% if request.resolver_match.url_name == 'proforma_sales_list' %}active{% endif %}">
+                <a class="mdc-drawer-link" href="{% url 'proforma_sales_list' %}">
+                    <i class="material-icons">subject</i> Proformas
+                </a>
+            </div>
+
+        </nav>
+    </div>
+</aside>

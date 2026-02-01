@@ -1,0 +1,283 @@
+{% extends "posApp/base.html" %}
+{% block pageContent %}
+
+<div class="mdc-layout-grid__cell stretch-card mdc-layout-grid__cell--span-12">
+    <div class="mdc-card">
+        <!-- Breadcrumb -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="card-title mb-2">Customer Details</h4>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="{% url 'home-page' %}">Home</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'customer-page' %}">Customers</a></li>
+                        <li class="breadcrumb-item active">{{ customer.name|truncatechars:30 }}</li>
+                    </ol>
+                </nav>
+            </div>
+            <a href="{% url 'customer-page' %}" class="mdc-button mdc-button--raised mdc-button--dense">
+                <i class="mdi mdi-arrow-left me-1"></i>Back
+            </a>
+        </div>
+
+        <!-- Customer Profile -->
+        <div class="mdc-card mb-4">
+            <div class="mdc-card__content">
+                <div class="row align-items-center mb-4">
+                    <div class="col-md-8">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-lg me-3">
+                                <div class="avatar-title bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
+                                    <i class="mdi mdi-account-circle fs-2"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="mb-1">{{ customer.name }}</h3>
+                                <p class="text-muted mb-0">Customer ID: CUST{{ customer.id|stringformat:"04d" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                        <div class="p-3 bg-light rounded">
+                            <small class="text-muted d-block">Total Sales</small>
+                            <h4 class="mb-0 text-primary">₹ {{ total_sales_amount|floatformat:2 }}</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-3 d-flex align-items-center">
+                                <i class="mdi mdi-card-account-details-outline text-muted me-3 fs-5"></i>
+                                <div>
+                                    <small class="text-muted d-block">GSTIN</small>
+                                    <strong>{{ customer.gstin|default:"Not Provided" }}</strong>
+                                </div>
+                            </li>
+                            <li class="mb-3 d-flex align-items-center">
+                                <i class="mdi mdi-phone text-muted me-3 fs-5"></i>
+                                <div>
+                                    <small class="text-muted d-block">Phone</small>
+                                    <strong>{{ customer.phone|default:"Not Provided" }}</strong>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-3 d-flex align-items-center">
+                                <i class="mdi mdi-email-outline text-muted me-3 fs-5"></i>
+                                <div>
+                                    <small class="text-muted d-block">Email</small>
+                                    <strong>{{ customer.email|default:"Not Provided" }}</strong>
+                                </div>
+                            </li>
+                            <li class="mb-3 d-flex align-items-center">
+                                <i class="mdi mdi-map-marker text-muted me-3 fs-5"></i>
+                                <div>
+                                    <small class="text-muted d-block">Location</small>
+                                    <strong>
+                                        {{ customer.city|default:"Not Provided" }}{% if customer.state %}, {{ customer.state }}{% endif %}
+                                    </strong>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transactions Section -->
+        <div class="mdc-card">
+            <div class="mdc-card__header">
+                <h5 class="card-title mb-0">
+                    <i class="mdi mdi-receipt me-2"></i>
+                    Sales Transactions
+                    <span class="badge bg-primary ms-2">{{ sales|length }}</span>
+                </h5>
+            </div>
+            <div class="mdc-card__content">
+                {% if sales %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th class="text-left">Invoice No</th>
+                                <th class="text-left">Date</th>
+                                <th class="text-right">Taxable Amount</th>
+                                <th class="text-right">Tax Amount</th>
+                                <th class="text-right">Grand Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sale in sales %}
+                            <tr>
+                                <td class="text-left">
+                                    <a href="/invoicepage/{{ sale.code|urlencode }}/" target="_blank" class="text-decoration-none">
+                                        <strong>{{ sale.code }}</strong>
+                                    </a>
+                                </td>
+                                <td class="text-left">
+                                    <span class="text-dark">{{ sale.date_added|date:"d M Y" }}</span>
+                                </td>
+                                <td class="text-right">
+                                    <span class="text-dark">₹ {{ sale.taxable|floatformat:2 }}</span>
+                                </td>
+                                <td class="text-right">
+                                    <span class="text-danger">₹ {{ sale.ttax|floatformat:2 }}</span>
+                                </td>
+                                <td class="text-right">
+                                    <span class="fw-bold text-success">₹ {{ sale.grand_total|floatformat:2 }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot class="bg-light">
+                            <tr>
+                                <td colspan="2" class="text-left">
+                                    <strong>Total</strong>
+                                </td>
+                                <td class="text-right">
+                                    <strong>₹ {{ total_taxable|default:"0.00"|floatformat:2 }}</strong>
+                                </td>
+                                <td class="text-right">
+                                    <strong>₹ {{ total_tax|default:"0.00"|floatformat:2 }}</strong>
+                                </td>
+                                <td class="text-right">
+                                    <strong class="text-success">₹ {{ total_sales_amount|floatformat:2 }}</strong>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="mdi mdi-file-document-outline fs-1 text-muted"></i>
+                    </div>
+                    <h5 class="text-muted mb-2">No transactions found</h5>
+                    <p class="text-muted mb-0">This customer hasn't made any purchases yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Override any grid constraints */
+.mdc-layout-grid__cell--span-12 {
+    width: 100% !important;
+}
+
+/* Ensure cards take full width */
+.mdc-card {
+    width: 100% !important;
+    margin-bottom: 1.5rem;
+}
+
+/* Card styling */
+.mdc-card__header {
+    padding: 1.5rem 1.5rem 0.5rem;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.mdc-card__content {
+    padding: 1.5rem;
+}
+
+/* Table styling */
+.table {
+    width: 100%;
+    margin-bottom: 0;
+}
+
+.table thead th {
+    border-bottom: 2px solid #e0e0e0;
+    padding: 1rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.table tbody td {
+    padding: 1rem;
+    vertical-align: middle;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(0, 0, 0, 0.02);
+}
+
+/* Button styling */
+.mdc-button--raised {
+    background-color: #6200ee !important;
+    color: white !important;
+    border-radius: 4px;
+    padding: 8px 16px;
+}
+
+.mdc-button--raised:hover {
+    background-color: #3700b3 !important;
+}
+
+/* Breadcrumb */
+.breadcrumb {
+    background: transparent;
+    padding: 0;
+    margin-bottom: 0;
+}
+
+.breadcrumb-item a {
+    color: #666;
+    text-decoration: none;
+}
+
+.breadcrumb-item.active {
+    color: #333;
+}
+
+/* List items */
+.list-unstyled li {
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.list-unstyled li:last-child {
+    border-bottom: none;
+}
+
+/* Badge */
+.badge {
+    padding: 0.35em 0.65em;
+    font-size: 0.75em;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .mdc-card__content {
+        padding: 1rem;
+    }
+    
+    .table {
+        font-size: 0.875rem;
+    }
+    
+    .table td, .table th {
+        padding: 0.75rem 0.5rem;
+    }
+    
+    .d-flex.justify-content-between.align-items-center {
+        flex-direction: column;
+        align-items: flex-start !important;
+    }
+    
+    .mdc-button {
+        margin-top: 10px;
+        align-self: flex-start;
+    }
+}
+</style>
+
+{% endblock %}

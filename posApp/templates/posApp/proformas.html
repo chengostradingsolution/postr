@@ -1,0 +1,135 @@
+{% extends "posApp/base.html" %}
+{% load humanize %}
+{% block pageContent %}
+{% load static %}
+
+<div class="mdc-layout-grid__cell stretch-card mdc-layout-grid__cell--span-12">
+    <div class="mdc-card py-2">
+        <div class="d-flex justify-content-between align-items-center">
+            <h4 class="card-title mb-0">Proforma List</h4>
+        </div>
+    </div>
+</div>
+
+<div class="mdc-layout-grid__cell stretch-card mdc-layout-grid__cell--span-12">
+    <div class="mdc-card">
+        <div class="table-responsive">
+            <!-- In your proforma list table -->
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Sl.No.</th>
+
+                                    <th>Proforma No</th>
+                                    <th>Date</th>
+                                    <th>Customer</th>
+                                    <th>Quantity</th>
+
+                                    <th>Total Amount</th>
+                                    <th>Status</th>
+                                    <th>Invoice</th>  <!-- New column -->
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for proforma in proforma_data %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+
+                                    <td>{{ proforma.code }}</td>
+                                    <td>{{ proforma.date_added|date:"d-m-Y" }}</td>
+                                    <td>{{ proforma.customer.name }}</td>
+                                    <td>{{ proforma.tqty }}</td>
+
+                                    <td>₹{{ proforma.grand_total }}</td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if proforma.status == 'DRAFT' %}bg-secondary
+                                            {% elif proforma.status == 'APPROVED' %}bg-warning
+                                            {% elif proforma.status == 'CONVERTED' %}bg-success
+                                            {% else %}bg-danger{% endif %}">
+                                            {{ proforma.status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if proforma.status == 'CONVERTED' and proforma.converted_sale %}
+                                            <a href="{% url 'invoicepage' proforma.converted_sale.code %}" 
+                                            class="btn btn-sm btn-success" target="_blank">
+                                                {{ proforma.converted_sale.code }}
+                                            </a>
+                                        {% else %}
+                                            <span class="text-muted">Not converted</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <!-- Always show view proforma button -->
+                                        <a href="{% url 'proforma_invoice' proforma.id %}" 
+                                        class="btn btn-sm btn-primary" target="_blank">
+                                            View Proforma
+                                        </a>
+                                        
+                                        <!-- Show convert button only if not converted -->
+                                        {% if proforma.status != 'CONVERTED' %}
+                                            <a href="{% url 'convert_proforma_to_invoice' proforma.id %}" 
+                                            class="btn btn-sm btn-success"
+                                            onclick="return confirm('Convert this proforma to invoice? Stock will be updated.')" >
+                                                Convert to Invoice
+                                            </a>
+                                        {% endif %}
+                                        
+                                        <!-- Delete button (only if not converted) -->
+                                        {% if proforma.status != 'CONVERTED' %}
+                                            <button class="btn btn-sm btn-danger delete-proforma" 
+                                                    data-id="{{ proforma.id }}">
+                                                Delete
+                                            </button>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+        </div>
+    </div>
+</div>
+<script>
+$(function () {
+
+    $('.delete-proforma').click(function () {
+        _conf(
+            "Are you sure to delete Proforma <b>" + $(this).data('code') + "</b>?",
+            "delete_proforma",
+            [$(this).data('id')]
+        )
+    })
+
+})
+
+function delete_proforma(id) {
+    start_loader();
+    $.ajax({
+        headers: {
+            "X-CSRFToken": "{{ csrf_token }}"
+        },
+        url: "{% url 'delete-proforma' %}",
+        method: "POST",
+        data: { id: id },
+        dataType: "json",
+        error: err => {
+            console.log(err)
+            alert_toast("An error occurred.", "error")
+            end_loader()
+        },
+        success: function (resp) {
+            if (resp.status === "success") {
+                location.reload()
+            } else {
+                alert_toast(resp.msg || "Unable to delete", "error")
+                end_loader()
+            }
+        }
+    })
+}
+</script>
+
+{% endblock %}

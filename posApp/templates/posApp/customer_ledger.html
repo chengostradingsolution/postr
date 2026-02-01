@@ -1,0 +1,611 @@
+{% extends "posApp/base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block pageContent %}
+<div class="mdc-layout-grid__cell stretch-card mdc-layout-grid__cell--span-12">
+    <div class="mdc-card">
+        <!-- Company Header -->
+        <div class="text-center py-4 border-bottom">
+            <h2 class="mdc-typography--headline5 text-primary fw-bold">
+                <i class="mdi mdi-office-building"></i> CHENGOS TRADING SOLUTION
+            </h2>
+            <p class="mdc-typography--body1 mb-1 text-secondary">
+                6/545, NADUKKANDIYIL BUILDING, MORAYUR, 
+            </p>
+            <p class="mdc-typography--body1 mb-1 text-secondary">
+                MALAPPURAM, KERALA-673642
+            </p>
+            <p class="mdc-typography--body2 text-muted">
+                <i class="mdi mdi-phone"></i> 7012159893 | 
+                <i class="mdi mdi-fax"></i>              | 
+                <i class="mdi mdi-email"></i> contact@crustncrumb.com
+            </p>
+        </div>
+
+        <!-- Ledger Title -->
+        <div class="d-flex justify-content-between align-items-center px-4 py-3 bg-primary text-white">
+            <h3 class="mdc-typography--headline6 mb-0">
+                <i class="mdi mdi-book-account"></i> CUSTOMER LEDGER STATEMENT
+            </h3>
+            <div>
+                {% if selected_customer %}
+                <button onclick="exportToExcel()" class="btn btn-sm btn-light me-2">
+                    <i class="mdi mdi-file-excel"></i> Excel
+                </button>
+                <a href="{% url 'customer_ledger_pdf' customer_id=selected_customer.id %}?from_date={{ from_date|date:'Y-m-d' }}&to_date={{ to_date|date:'Y-m-d' }}" 
+                   class="btn btn-sm btn-light me-2" target="_blank">
+                    <i class="mdi mdi-file-pdf"></i> PDF
+                </a>
+                {% endif %}
+                <button onclick="window.print()" class="btn btn-sm btn-light">
+                    <i class="mdi mdi-printer"></i> Print
+                </button>
+            </div>
+        </div>
+
+        <!-- Filters Card -->
+        <div class="p-4 border-bottom">
+            <div class="row">
+                <div class="col-md-12 mb-4">
+                    <h5 class="mdc-typography--subtitle1 fw-bold mb-3">
+                        <i class="mdi mdi-filter-variant"></i> Filter Options
+                    </h5>
+                    
+                    <!-- Customer Selection -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            <i class="mdi mdi-account-search"></i> Select Customer
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">
+                                <i class="mdi mdi-account-outline"></i>
+                            </span>
+                            <select class="form-select form-select-lg" id="customerSelect">
+                                <option value="">-- Choose a Customer --</option>
+                                {% for customer in customers %}
+                                <option value="{{ customer.id }}" 
+                                        {% if selected_customer and selected_customer.id == customer.id %}selected{% endif %}>
+                                    {{ customer.name }} 
+                                    {% if customer.gstin %}(GST: {{ customer.gstin }}){% endif %}
+                                    {% if customer.phone %}- {{ customer.phone }}{% endif %}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <small class="form-text text-muted">Select customer to view their ledger statement</small>
+                    </div>
+
+                    <!-- Date Range -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">
+                                <i class="mdi mdi-calendar-start"></i> From Date
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">
+                                    <i class="mdi mdi-calendar"></i>
+                                </span>
+                                <input type="date" class="form-control form-control-lg" 
+                                       id="from_date" value="{{ from_date|date:'Y-m-d' }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">
+                                <i class="mdi mdi-calendar-end"></i> To Date
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">
+                                    <i class="mdi mdi-calendar"></i>
+                                </span>
+                                <input type="date" class="form-control form-control-lg" 
+                                       id="to_date" value="{{ to_date|date:'Y-m-d' }}">
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex justify-content-center gap-3 mt-4">
+                        <button type="button" id="applyFilters" class="btn btn-primary btn-lg px-5">
+                            <i class="mdi mdi-check-circle me-2"></i> Apply Filters
+                        </button>
+                        {% if selected_customer or from_date != default_from or to_date != default_to %}
+                        <button type="button" id="clearFilters" class="btn btn-outline-secondary btn-lg px-5">
+                            <i class="mdi mdi-close-circle me-2"></i> Clear Filters
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if selected_customer %}
+        <!-- Customer Info and Summary Section - FIXED LAYOUT -->
+        <div class="p-4 border-bottom">
+            <div class="row">
+                <!-- Left: Customer Information -->
+                <div class="col-lg-8 mb-4 mb-lg-0">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-header bg-white border-bottom">
+                            <h5 class="card-title mb-0 text-primary">
+                                <i class="mdi mdi-account-circle me-2"></i> Customer Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <!-- Left Column -->
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted mb-1">Customer Name</label>
+                                        <div class="fs-5 fw-bold">{{ selected_customer.name }}</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted mb-1">Customer Code</label>
+                                        <div class="fs-5 fw-bold text-primary">C{{ selected_customer.id|stringformat:"06d" }}</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted mb-1">GSTIN</label>
+                                        <div class="fs-5 fw-bold">{{ selected_customer.gstin|default:"Not Provided" }}</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted mb-1">Phone</label>
+                                        <div class="fs-5 fw-bold">{{ selected_customer.phone }}</div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Right Column -->
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted mb-1">Billing Address</label>
+                                        <div class="fs-6">{{ selected_customer.address }}</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted mb-1">City / State</label>
+                                        <div class="fs-6">{{ selected_customer.city }}, {{ selected_customer.state }}</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted mb-1">PIN Code</label>
+                                        <div class="fs-6">{{ selected_customer.pin|default:"Not Provided" }}</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted mb-1">Statement Period</label>
+                                        <div class="fs-5 fw-bold text-primary">
+                                                    {{ from_date|date:"d M Y" }} to {{ to_date|date:"d M Y" }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right: Ledger Summary -->
+                <div class="col-lg-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-header bg-white border-bottom">
+                            <h5 class="card-title mb-0 text-primary">
+                                <i class="mdi mdi-chart-bar me-2"></i> Ledger Summary
+                            </h5>
+                        </div>
+                        <div class="card-body d-flex flex-column justify-content-center">
+                            <!-- Opening Balance -->
+                            <div class="mb-4 pb-3 border-bottom">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="text-muted">Opening Balance</span>
+                                    <span class="fs-4 fw-bold text-dark">₹ {{ opening_balance|floatformat:2|intcomma }}</span>
+                                </div>
+                                <small class="text-muted">Balance at the start of period</small>
+                            </div>
+                            
+                            <!-- Total Debit -->
+                            <div class="mb-4 pb-3 border-bottom">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="text-muted">Total Debit</span>
+                                    <span class="fs-4 fw-bold text-success">+ ₹ {{ total_debit|floatformat:2|intcomma }}</span>
+                                </div>
+                                <small class="text-muted">Total sales/invoices</small>
+                            </div>
+                            
+                            <!-- Total Credit -->
+                            <div class="mb-4 pb-3 border-bottom">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="text-muted">Total Credit</span>
+                                    <span class="fs-4 fw-bold text-danger">- ₹ {{ total_credit|floatformat:2|intcomma }}</span>
+                                </div>
+                                <small class="text-muted">Total payments/receipts</small>
+                            </div>
+                            
+                            <!-- Closing Balance -->
+                            <div class="pt-2">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="text-muted">Closing Balance</span>
+                                    <span class="fs-3 fw-bold {% if closing_balance < 0 %}text-danger{% else %}text-success{% endif %}">
+                                        ₹ {{ closing_balance|floatformat:2|intcomma }}
+                                    </span>
+                                </div>
+                                <small class="text-muted">
+                                    {% if closing_balance > 0 %}
+                                        <span class="text-success">Customer owes you</span>
+                                    {% elif closing_balance < 0 %}
+                                        <span class="text-danger">You owe customer</span>
+                                    {% else %}
+                                        <span class="text-muted">All settled</span>
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ledger Table -->
+        <div class="p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mdc-typography--subtitle1 fw-bold mb-0">
+                    <i class="mdi mdi-format-list-bulleted"></i> Transaction Details
+                    <span class="badge bg-primary ms-2">{{ ledger_entries|length }}</span>
+                </h5>
+                <div class="text-muted">
+                    Showing {{ ledger_entries|length }} transaction{{ ledger_entries|pluralize }}
+                </div>
+            </div>
+            
+            {% if ledger_entries %}
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-center" style="width: 10%;">Date</th>
+                            <th style="width: 15%;">Voucher No.</th>
+                            <th class="text-center" style="width: 8%;">Type</th>
+                            <th style="width: 32%;">Narration</th>
+                            <th class="text-end" style="width: 12%;">Debit (₹)</th>
+                            <th class="text-end" style="width: 12%;">Credit (₹)</th>
+                            <th class="text-end" style="width: 11%;">Balance (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in ledger_entries %}
+                        <tr>
+                            <td class="text-center">{{ entry.date|date:"d-m-Y" }}</td>
+                            <td>
+                                <span class="badge {% if entry.voucher_type == 'CI' %}bg-primary{% else %}bg-success{% endif %} me-2">
+                                    {% if entry.voucher_type == 'CI' %}INV{% else %}RCPT{% endif %}
+                                </span>
+                                {{ entry.voucher_no }}
+                            </td>
+                            <td class="text-center">
+                                <span class="badge {% if entry.voucher_type == 'CI' %}bg-info{% else %}bg-warning{% endif %}">
+                                    {{ entry.voucher_type }}
+                                </span>
+                            </td>
+                            <td>{{ entry.narration }}</td>
+                            <td class="text-end">
+                                {% if entry.debit %}
+                                <span class="text-success fw-bold">₹ {{ entry.debit|floatformat:2|intcomma }}</span>
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                {% if entry.credit %}
+                                <span class="text-danger fw-bold">₹ {{ entry.credit|floatformat:2|intcomma }}</span>
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end fw-bold {% if entry.balance < 0 %}text-danger{% else %}text-success{% endif %}">
+                                ₹ {{ entry.balance|floatformat:2|intcomma }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="table-dark">
+                        <tr>
+                            <td colspan="4" class="text-end fw-bold">TOTALS</td>
+                            <td class="text-end fw-bold">₹ {{ total_debit|floatformat:2|intcomma }}</td>
+                            <td class="text-end fw-bold">₹ {{ total_credit|floatformat:2|intcomma }}</td>
+                            <td class="text-end fw-bold {% if closing_balance < 0 %}text-danger{% else %}text-success{% endif %}">
+                                ₹ {{ closing_balance|floatformat:2|intcomma }}
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <div class="mb-4">
+                    <i class="mdi mdi-inbox-outline mdi-48px text-muted"></i>
+                </div>
+                <h5 class="text-muted mb-2">No Transactions Found</h5>
+                <p class="text-muted">No ledger transactions found for the selected period.</p>
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <!-- Welcome/Instruction Card -->
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="mdi mdi-book-open-variant mdi-48px text-primary"></i>
+            </div>
+            <h4 class="mdc-typography--headline6 text-primary mb-3">Customer Ledger Statement</h4>
+            <p class="text-muted mb-4">
+                Select a customer from the dropdown above to view their detailed ledger statement.
+            </p>
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card border-primary">
+                        <div class="card-body">
+                            <h6 class="card-title text-primary">
+                                <i class="mdi mdi-information-outline"></i> How to use:
+                            </h6>
+                            <ul class="text-start text-muted">
+                                <li>Select a customer from the dropdown</li>
+                                <li>Choose date range (optional)</li>
+                                <li>Click "Apply Filters" to view ledger</li>
+                                <li>Export to Excel, PDF, or Print as needed</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Footer -->
+        <div class="p-4 border-top text-center text-muted">
+            <small>
+                <i class="mdi mdi-clock-outline"></i> Generated on {% now "d-m-Y h:i A" %} | 
+                {% if selected_customer %}
+                <i class="mdi mdi-account"></i> Customer: {{ selected_customer.name }}
+                {% else %}
+                <i class="mdi mdi-account-off"></i> No customer selected
+                {% endif %}
+            </small>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Custom styles for better appearance */
+    .form-select-lg, .form-control-lg {
+        padding: 0.75rem 1rem !important;
+        font-size: 1rem !important;
+    }
+    
+    .input-group-text {
+        background-color: #f8f9fa !important;
+        border-right: none !important;
+    }
+    
+    .form-select, .form-control {
+        border-left: none !important;
+    }
+    
+    .table thead th {
+        background-color: #f1f5f9 !important;
+        border-bottom: 2px solid #dee2e6;
+    }
+    
+    .table tbody tr:hover {
+        background-color: rgba(13, 110, 253, 0.05) !important;
+    }
+    
+    .badge {
+        padding: 0.4em 0.8em !important;
+        font-weight: 500 !important;
+    }
+    
+    /* Customer Info Card */
+    .card {
+        border-radius: 8px !important;
+        overflow: hidden !important;
+    }
+    
+    .card-header {
+        padding: 1rem 1.5rem !important;
+    }
+    
+    .card-body {
+        padding: 1.5rem !important;
+    }
+    
+    /* Ledger Summary Card */
+    .fs-3 {
+        font-size: 1.75rem !important;
+    }
+    
+    .fs-4 {
+        font-size: 1.5rem !important;
+    }
+    
+    .fs-5 {
+        font-size: 1.25rem !important;
+    }
+    
+    .fs-6 {
+        font-size: 1rem !important;
+    }
+    
+    .border-bottom {
+        border-bottom: 1px solid #e9ecef !important;
+    }
+    
+    /* Print styles */
+    @media print {
+        .no-print, button, .input-group, .btn, .badge, .form-label,
+        .bg-light, .table-hover, .text-muted:not(.table-muted),
+        .card-header, .card, .shadow-sm {
+            display: none !important;
+        }
+        
+        .table {
+            border: 1px solid #000 !important;
+        }
+        
+        .table th, .table td {
+            padding: 4px 6px !important;
+            font-size: 11px !important;
+        }
+        
+        h2, h3, h4, h5, h6 {
+            margin: 5px 0 !important;
+        }
+        
+        /* Show only essential information */
+        .col-lg-8, .col-lg-4 {
+            width: 100% !important;
+            margin-bottom: 20px !important;
+        }
+        
+        .fs-3, .fs-4, .fs-5 {
+            font-size: 12px !important;
+        }
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 992px) {
+        .col-lg-8, .col-lg-4 {
+            margin-bottom: 20px;
+        }
+        
+        .fs-3 {
+            font-size: 1.5rem !important;
+        }
+        
+        .fs-4 {
+            font-size: 1.25rem !important;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .btn-lg {
+            padding: 0.5rem 1rem !important;
+            font-size: 0.9rem !important;
+        }
+        
+        .form-select-lg, .form-control-lg {
+            padding: 0.5rem 0.75rem !important;
+            font-size: 0.9rem !important;
+        }
+        
+        .fs-3 {
+            font-size: 1.25rem !important;
+        }
+        
+        .fs-4 {
+            font-size: 1.1rem !important;
+        }
+        
+        .fs-5 {
+            font-size: 1rem !important;
+        }
+    }
+</style>
+{% endblock pageContent %}
+
+{% block ScriptBlock %}
+<script>
+$(document).ready(function() {
+    // Customer select change handler
+    $('#customerSelect').on('change', function() {
+        const customerId = $(this).val();
+        if (customerId) {
+            setTimeout(() => {
+                applyFilters();
+            }, 300);
+        }
+    });
+    
+    // Apply filters button
+    $('#applyFilters').on('click', function() {
+        applyFilters();
+    });
+    
+    // Clear filters button
+    $('#clearFilters').on('click', function() {
+        window.location.href = window.location.pathname;
+    });
+    
+    // Enter key support for date inputs
+    $('#from_date, #to_date').on('keypress', function(e) {
+        if (e.which === 13) { // Enter key
+            applyFilters();
+        }
+    });
+    
+function applyFilters() {
+    const customerId = $('#customerSelect').val();
+    const fromDate = $('#from_date').val();
+    const toDate = $('#to_date').val();
+
+    let params = new URLSearchParams();
+
+    if (customerId) params.set('customer_id', customerId);
+    params.set('from_date', fromDate || '{{ from_date|date:"Y-m-d" }}');
+    params.set('to_date', toDate || '{{ to_date|date:"Y-m-d" }}');
+
+    window.location.href = window.location.pathname + '?' + params.toString();
+}
+
+    
+    // Format date display
+    function formatDateDisplay() {
+        $('input[type="date"]').each(function() {
+            if ($(this).val()) {
+                const date = new Date($(this).val());
+                const options = { day: '2-digit', month: '2-digit', year: 'numeric' };
+                $(this).attr('title', 'Selected: ' + date.toLocaleDateString('en-IN', options));
+            }
+        });
+    }
+    
+    formatDateDisplay();
+    
+    // Export to Excel function
+    window.exportToExcel = function() {
+        let table = $('table').clone();
+        
+        // Remove badges and icons for cleaner export
+        table.find('.badge, i').remove();
+        
+        // Clean up text
+        table.find('td, th').each(function() {
+            let text = $(this).text().trim();
+            text = text.replace(/₹/g, '').trim();
+            text = text.replace(/\s+/g, ' ').trim();
+            $(this).text(text);
+        });
+        
+        // Convert to CSV
+        let csv = [];
+        table.find('tr').each(function() {
+            let row = [];
+            $(this).find('td, th').each(function() {
+                row.push('"' + $(this).text().replace(/"/g, '""') + '"');
+            });
+            csv.push(row.join(','));
+        });
+        
+        // Download
+        let csvContent = "data:text/csv;charset=utf-8," + csv.join('\n');
+        let encodedUri = encodeURI(csvContent);
+        let link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", "ledger_{{ selected_customer.name|default:'customer'|slugify }}_{% now 'Y-m-d' %}.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
+    
+    // Auto-refresh ledger every 2 minutes if customer selected
+    {% if selected_customer %}
+    setTimeout(function() {
+        location.reload();
+    }, 120000); // 2 minutes
+    {% endif %}
+});
+</script>
+{% endblock ScriptBlock %}

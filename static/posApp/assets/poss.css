@@ -1,0 +1,622 @@
+/* ==============================================
+   CHENGOS POS - Dashboard & POS Interface Styles
+   ============================================== */
+
+/* Dashboard Stats Cards Enhancement */
+.pos-dashboard-card {
+    border-radius: 16px !important;
+    border: none !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    overflow: hidden;
+    position: relative;
+    height: 100%;
+}
+
+.pos-dashboard-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15) !important;
+}
+
+.pos-dashboard-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--card-color-1), var(--card-color-2));
+}
+
+.pos-dashboard-card .card-inner {
+    padding: 25px 20px !important;
+    position: relative;
+    z-index: 1;
+}
+
+.pos-dashboard-card .card-title {
+    font-size: 0.95rem !important;
+    font-weight: 600 !important;
+    color: var(--pos-text-light) !important;
+    margin-bottom: 12px !important;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.pos-dashboard-card h5.font-weight-light {
+    font-size: 2.2rem !important;
+    font-weight: 700 !important;
+    color: var(--pos-text) !important;
+    margin-bottom: 10px !important;
+    line-height: 1.2;
+}
+
+.pos-dashboard-card .border-bottom {
+    border-bottom: 2px solid rgba(0, 0, 0, 0.05) !important;
+    padding-bottom: 12px !important;
+}
+
+.pos-dashboard-card .tx-12 {
+    font-size: 0.85rem !important;
+    color: var(--pos-text-light) !important;
+    margin-bottom: 0 !important;
+    line-height: 1.4;
+}
+
+.pos-dashboard-card .card-icon-wrapper {
+    position: absolute !important;
+    top: 25px !important;
+    right: 20px !important;
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.pos-dashboard-card .card-icon-wrapper i {
+    font-size: 28px !important;
+    color: white !important;
+}
+
+/* Color Variants for Cards */
+.pos-dashboard-card.info-card--primary {
+    --card-color-1: #0d6efd;
+    --card-color-2: #3d8bfd;
+    background: linear-gradient(135deg, #0d6efd, #3d8bfd) !important;
+    color: white !important;
+}
+
+.pos-dashboard-card.info-card--primary .card-title,
+.pos-dashboard-card.info-card--primary h5,
+.pos-dashboard-card.info-card--primary .tx-12 {
+    color: white !important;
+}
+
+.pos-dashboard-card.info-card--primary .border-bottom {
+    border-bottom-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.pos-dashboard-card.info-card--secondary {
+    --card-color-1: #6c757d;
+    --card-color-2: #8e9ba6;
+    background: linear-gradient(135deg, #6c757d, #8e9ba6) !important;
+    color: white !important;
+}
+
+.pos-dashboard-card.info-card--info {
+    --card-color-1: #0dcaf0;
+    --card-color-2: #3dd5f3;
+    background: linear-gradient(135deg, #0dcaf0, #3dd5f3) !important;
+    color: white !important;
+}
+
+.pos-dashboard-card.info-card--warning {
+    --card-color-1: #ffc107;
+    --card-color-2: #ffca2c;
+    background: linear-gradient(135deg, #ffc107, #ffca2c) !important;
+    color: #212529 !important;
+}
+
+.pos-dashboard-card.info-card--success {
+    --card-color-1: #198754;
+    --card-color-2: #20c997;
+    background: linear-gradient(135deg, #198754, #20c997) !important;
+    color: white !important;
+}
+
+.pos-dashboard-card.info-card--danger {
+    --card-color-1: #dc3545;
+    --card-color-2: #e35d6a;
+    background: linear-gradient(135deg, #dc3545, #e35d6a) !important;
+    color: white !important;
+}
+
+/* POS Quick Actions Bar */
+.pos-quick-actions-bar {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    border: 1px solid var(--pos-border);
+}
+
+.pos-quick-actions-bar h5 {
+    font-weight: 600;
+    color: var(--pos-text);
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+}
+
+.quick-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+}
+
+.quick-action-btn {
+    background: linear-gradient(135deg, var(--pos-primary), var(--pos-primary-dark));
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 15px 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.3s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+    cursor: pointer;
+    min-height: 90px;
+}
+
+.quick-action-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 16px rgba(13, 110, 253, 0.2);
+    background: linear-gradient(135deg, var(--pos-primary-dark), var(--pos-primary));
+}
+
+.quick-action-btn i {
+    font-size: 24px;
+    margin-bottom: 5px;
+}
+
+/* Recent Transactions Table */
+.pos-recent-transactions {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    margin-top: 25px;
+}
+
+.pos-recent-transactions .table-responsive {
+    border-radius: 12px;
+}
+
+.pos-recent-transactions table {
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.pos-recent-transactions thead {
+    background: linear-gradient(135deg, var(--pos-primary), var(--pos-primary-dark));
+}
+
+.pos-recent-transactions thead th {
+    color: white;
+    font-weight: 600;
+    padding: 18px 20px;
+    border: none;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.pos-recent-transactions tbody tr {
+    transition: all 0.2s;
+}
+
+.pos-recent-transactions tbody tr:hover {
+    background-color: rgba(13, 110, 253, 0.05);
+}
+
+.pos-recent-transactions tbody td {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--pos-border);
+    vertical-align: middle;
+    font-size: 0.95rem;
+}
+
+.pos-recent-transactions tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Status Badges */
+.transaction-status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.status-completed {
+    background: rgba(34, 197, 94, 0.1);
+    color: #166534;
+    border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.status-pending {
+    background: rgba(245, 158, 11, 0.1);
+    color: #92400e;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.status-cancelled {
+    background: rgba(239, 68, 68, 0.1);
+    color: #991b1b;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+/* POS Product Grid View */
+.pos-products-header {
+    background: white;
+    border-radius: 12px 12px 0 0;
+    padding: 20px;
+    margin-bottom: 0;
+    border-bottom: 1px solid var(--pos-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.pos-products-header h4 {
+    margin: 0;
+    font-weight: 600;
+    color: var(--pos-text);
+}
+
+.pos-category-filter {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: white;
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--pos-border);
+}
+
+.category-filter-btn {
+    padding: 8px 16px;
+    border: 2px solid var(--pos-border);
+    background: white;
+    color: var(--pos-text);
+    border-radius: 25px;
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    cursor: pointer;
+}
+
+.category-filter-btn:hover,
+.category-filter-btn.active {
+    background: var(--pos-primary);
+    color: white;
+    border-color: var(--pos-primary);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(13, 110, 253, 0.2);
+}
+
+/* POS Search Bar */
+.pos-search-container {
+    background: white;
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--pos-border);
+}
+
+.pos-search-bar {
+    position: relative;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.pos-search-bar input {
+    width: 100%;
+    padding: 12px 20px 12px 45px;
+    border: 2px solid var(--pos-border);
+    border-radius: 25px;
+    font-size: 0.95rem;
+    transition: all 0.3s;
+    background: #f8fafc;
+}
+
+.pos-search-bar input:focus {
+    outline: none;
+    border-color: var(--pos-primary);
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+    background: white;
+}
+
+.pos-search-bar i {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--pos-text-light);
+}
+
+/* POS Keypad (for touch screens) */
+.pos-keypad-container {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.pos-keypad-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.pos-keypad-btn {
+    background: #f8fafc;
+    border: 2px solid var(--pos-border);
+    border-radius: 10px;
+    padding: 20px 10px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--pos-text);
+    transition: all 0.2s;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pos-keypad-btn:hover {
+    background: var(--pos-primary);
+    color: white;
+    border-color: var(--pos-primary);
+    transform: translateY(-2px);
+}
+
+.pos-keypad-btn:active {
+    transform: translateY(0);
+}
+
+.pos-keypad-btn.clear {
+    background: #fee2e2;
+    border-color: #fecaca;
+    color: #991b1b;
+    grid-column: span 3;
+}
+
+.pos-keypad-btn.clear:hover {
+    background: #ef4444;
+    border-color: #ef4444;
+    color: white;
+}
+
+/* POS Receipt Print Styles */
+.receipt-container {
+    width: 80mm;
+    max-width: 80mm;
+    margin: 0 auto;
+    padding: 15px;
+    font-family: 'Courier New', monospace;
+    background: white;
+}
+
+.receipt-header {
+    text-align: center;
+    border-bottom: 2px dashed #000;
+    padding-bottom: 15px;
+    margin-bottom: 15px;
+}
+
+.receipt-header h3 {
+    font-size: 18px;
+    font-weight: bold;
+    margin: 0 0 5px 0;
+}
+
+.receipt-header p {
+    font-size: 12px;
+    margin: 2px 0;
+}
+
+.receipt-items {
+    width: 100%;
+    font-size: 13px;
+}
+
+.receipt-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    padding-bottom: 5px;
+    border-bottom: 1px dashed #ddd;
+}
+
+.receipt-totals {
+    border-top: 2px dashed #000;
+    padding-top: 15px;
+    margin-top: 15px;
+}
+
+.receipt-total-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.receipt-footer {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 11px;
+    color: #666;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .pos-dashboard-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .pos-products-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+    
+    .quick-actions-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .pos-dashboard-card .card-inner {
+        padding: 20px 15px !important;
+    }
+    
+    .pos-dashboard-card h5.font-weight-light {
+        font-size: 1.8rem !important;
+    }
+}
+
+/* Animation for New Sales */
+@keyframes highlightSale {
+    0% { background-color: rgba(34, 197, 94, 0.1); }
+    50% { background-color: rgba(34, 197, 94, 0.3); }
+    100% { background-color: transparent; }
+}
+
+.new-sale {
+    animation: highlightSale 2s ease-in-out;
+}
+
+/* Loading Spinner for POS */
+.pos-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+}
+
+.pos-loading-spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid var(--pos-primary);
+    border-radius: 50%;
+    animation: pos-spin 1s linear infinite;
+}
+
+
+/* Sidebar toggle button styling */
+#sidebar-toggler {
+    cursor: pointer;
+}
+
+/* Sidebar transitions */
+.mdc-drawer {
+    transition: transform 0.3s ease;
+    transform: translateX(0);
+}
+
+.mdc-drawer:not(.mdc-drawer--open) {
+    transform: translateX(-100%);
+}
+
+/* Desktop styles */
+@media (min-width: 992px) {
+    .mdc-drawer {
+        transform: translateX(0) !important;
+    }
+    
+    .mdc-drawer:not(.mdc-drawer--open) {
+        width: 0;
+        overflow: hidden;
+    }
+    
+    .main-wrapper {
+        transition: margin-left 0.3s ease;
+    }
+}
+
+/* Mobile overlay */
+@media (max-width: 991.98px) {
+    .mdc-drawer.mdc-drawer--open {
+        box-shadow: 0 0 15px rgba(0,0,0,0.2);
+        z-index: 1050;
+    }
+    
+    .mdc-drawer.mdc-drawer--open ~ .main-wrapper::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: 1049;
+    }
+}
+
+@keyframes pos-spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+
+
+/* Add these styles to your CSS file */
+.badge {
+    padding: 0.35em 0.65em;
+    font-size: 0.75em;
+    font-weight: 600;
+}
+
+.bg-success { background-color: #198754 !important; }
+.bg-info { background-color: #0dcaf0 !important; }
+.bg-primary { background-color: #0d6efd !important; }
+.bg-secondary { background-color: #6c757d !important; }
+
+.icon-button {
+    min-width: 36px !important;
+    width: 36px !important;
+    height: 36px !important;
+    padding: 4px !important;
+    margin: 2px;
+}
+
+.filled-button--info {
+    background-color: #0dcaf0 !important;
+    color: white !important;
+}
+
+.filled-button--danger {
+    background-color: #dc3545 !important;
+    color: white !important;
+}
+
+.filled-button--light {
+    background-color: #f8f9fa !important;
+    color: #212529 !important;
+}
+
+.cheque-details {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+    margin-bottom: 15px;
+    border: 1px solid #dee2e6;
+}
